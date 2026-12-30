@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://1ahmed1magdy.github.io/ahmed-magdy-gad/sitemap.xml
