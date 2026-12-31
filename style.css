@@ -1604,3 +1604,21 @@ a {
   }
 }
 
+/* أزرار تحميل المزيد من الأسئلة */
+.load-more-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.load-more-meta {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin: 6px 0 0;
+}
+
+

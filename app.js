@@ -5,9 +5,11 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "ayat_wa_arqam_entries_v1";
+  const STORAGE_KEY = "amg_miracles_entries_v2";
+  const LEGACY_STORAGE_KEY = "ayat_wa_arqam_entries_v1";
   const BOOKMARKS_KEY = "ayat_wa_arqam_bookmarks_v1";
   const PREFS_KEY = "ayat_wa_arqam_prefs_v1";
+  const PAGE_STEP = 24;
 
   // الحالة العامة للتطبيق
   const state = {
@@ -21,6 +23,7 @@
     category: "الكل",
     surah: "",
     sort: "featured",
+    visibleLimit: PAGE_STEP,
     openIds: new Set(),
     pendingDeleteId: null,
     pendingImportData: null
@@ -136,11 +139,11 @@
 
   function formatVerseHtml(verse, entry) {
     let html = escapeHtml(verse);
-    // إبراز لطيف لكلمتي البداية والنهاية في مثال سورة مريم
+    // إبراز لطيف لكلمتي البداية والنهاية في مثال سورة مريم (يدعم ترتيبي التشكيل)
     if (entry && entry.id === "m-isa-alive") {
       html = html
-        .replace("إِنِّي", '<span class="hl-word">إِنِّي</span>')
-        .replace(/حَيًّا(?=[^ح]*$)/, '<span class="hl-word">حَيًّا</span>');
+        .replace(/إِن(?:ِّي|ِّي)/, '<span class="hl-word">$&</span>')
+        .replace(/حَي(?:ًّا|ًّا)(?=[^ح]*$)/, '<span class="hl-word">$&</span>');
     }
     return formatDigits(html);
   }
@@ -181,6 +184,27 @@
         }
       } else {
         state.entries = structuredClone(DEFAULT_MIRACLES);
+        // دمج أي أسئلة أضافها المستخدم بنفسه في الإصدار السابق (v1)
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacyParsed = JSON.parse(legacyRaw);
+          if (Array.isArray(legacyParsed)) {
+            const defaultIds = new Set(DEFAULT_MIRACLES.map((x) => x.id));
+            const defaultQs = new Set(DEFAULT_MIRACLES.map((x) => normalizeArabic(x.question)));
+            const custom = legacyParsed.filter(
+              (x) =>
+                x &&
+                typeof x.question === "string" &&
+                typeof x.answer === "string" &&
+                !defaultIds.has(x.id) &&
+                !defaultQs.has(normalizeArabic(x.question))
+            );
+            if (custom.length > 0) {
+              state.entries = [...custom, ...state.entries];
+            }
+          }
+        }
+        saveEntries();
       }
 
       const rawBookmarks = localStorage.getItem(BOOKMARKS_KEY);
@@ -493,7 +517,10 @@
     }
 
     el.emptyState.hidden = true;
-    el.qaList.innerHTML = list
+    const shownList = list.slice(0, state.visibleLimit);
+    const remaining = list.length - shownList.length;
+
+    const cardsHtml = shownList
       .map((item) => {
         const isOpen = state.openIds.has(item.id);
         const keyNum = item.keyNumber ? formatDigits(item.keyNumber) : "؟";
@@ -536,6 +563,31 @@
         `;
       })
       .join("");
+
+    const paginationHtml =
+      remaining > 0
+        ? `
+          <div class="load-more-wrap">
+            <button type="button" class="btn btn-primary btn-sm" data-page-action="more">
+              عرض المزيد (+${formatDigits(Math.min(PAGE_STEP, remaining))} سؤال)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-page-action="all">
+              عرض الكل (${formatDigits(list.length)})
+            </button>
+          </div>
+          <p class="load-more-meta">يُعرض الآن ${formatDigits(shownList.length)} من أصل ${formatDigits(list.length)} سؤال وإجابة</p>
+        `
+        : list.length > PAGE_STEP
+        ? `
+          <div class="load-more-wrap">
+            <button type="button" class="btn btn-secondary btn-sm" data-page-action="collapse">
+              إظهار أول ${formatDigits(PAGE_STEP)} سؤال فقط
+            </button>
+          </div>
+        `
+        : "";
+
+    el.qaList.innerHTML = cardsHtml + paginationHtml;
   }
 
   /* --------------------------------------------------------------------------
@@ -792,6 +844,7 @@
     state.search = "";
     state.category = "الكل";
     state.surah = "";
+    state.visibleLimit = PAGE_STEP;
     el.searchInput.value = "";
     el.surahFilter.value = "";
     render();
@@ -847,7 +900,7 @@
       state.pendingDeleteId = "__RESET__";
       el.confirmTitle.textContent = "استعادة الأمثلة الافتراضية";
       el.confirmMessage.textContent =
-        "سيتم استبدال القائمة الحالية بالأمثلة الافتراضية الأولية. يُنصح بتصدير نسخة احتياطية JSON قبل المتابعة.";
+        "سيتم استبدال القائمة الحالية بجميع الأسئلة الموثّقة الأساسية. يُنصح بتصدير نسخة احتياطية JSON قبل المتابعة.";
       el.okConfirmBtn.textContent = "استعادة";
       el.confirmModal.hidden = false;
     });
@@ -855,11 +908,13 @@
     // البحث والفلاتر
     el.searchInput.addEventListener("input", (e) => {
       state.search = e.target.value;
+      state.visibleLimit = PAGE_STEP;
       render();
     });
 
     el.clearSearchBtn.addEventListener("click", () => {
       state.search = "";
+      state.visibleLimit = PAGE_STEP;
       el.searchInput.value = "";
       el.searchInput.focus();
       render();
@@ -867,11 +922,13 @@
 
     el.surahFilter.addEventListener("change", (e) => {
       state.surah = e.target.value;
+      state.visibleLimit = PAGE_STEP;
       render();
     });
 
     el.sortSelect.addEventListener("change", (e) => {
       state.sort = e.target.value;
+      state.visibleLimit = PAGE_STEP;
       render();
     });
 
@@ -879,6 +936,7 @@
       const chip = e.target.closest("[data-category]");
       if (!chip) return;
       state.category = chip.dataset.category;
+      state.visibleLimit = PAGE_STEP;
       render();
     });
 
@@ -1055,6 +1113,18 @@
   }
 
   document.addEventListener("click", (e) => {
+    const pageBtn = e.target.closest("[data-page-action]");
+    if (pageBtn) {
+      const act = pageBtn.dataset.pageAction;
+      if (act === "more") state.visibleLimit += PAGE_STEP;
+      else if (act === "all") state.visibleLimit = state.entries.length + 100;
+      else if (act === "collapse") {
+        state.visibleLimit = PAGE_STEP;
+        el.searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      render();
+      return;
+    }
     const navEl = e.target.closest("[data-nav]");
     if (!navEl) return;
     if (navEl.tagName === "A") e.preventDefault();
