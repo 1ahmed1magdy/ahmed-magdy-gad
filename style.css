@@ -1621,4 +1621,410 @@ a {
   margin: 6px 0 0;
 }
 
+/* ==========================================================================
+   قسم القرآن الكريم كاملًا (البحث وعدّاد الكلمات + تصفح المصحف) + التفسير
+   ========================================================================== */
+
+.live-dot {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary);
+  line-height: 1.4;
+}
+
+.nav-tab.is-active .live-dot {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.section-intro {
+  text-align: center;
+  max-width: 740px;
+  margin: 0 auto 22px;
+}
+
+.quran-page-title {
+  margin-top: 10px;
+}
+
+.submode-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin: 0 auto 20px;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.submode-btn {
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+  white-space: nowrap;
+}
+
+.submode-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+.submode-btn.is-active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.quick-lbl {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.loading-box {
+  text-align: center;
+  padding: 40px 20px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-size: 0.95rem;
+}
+
+.q-empty-prompt {
+  text-align: center;
+  padding: 36px 20px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  color: var(--ink-muted);
+  font-size: 0.94rem;
+  line-height: 1.8;
+}
+
+.q-stats-grid {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--gold-border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+}
+
+.q-stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 110px;
+  padding: 4px 10px;
+}
+
+.q-stat-val {
+  font-family: var(--font-quran);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.1;
+}
+
+.q-stat-lbl {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.q-copy-btn {
+  flex-shrink: 0;
+}
+
+.q-surah-dist {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.q-dist-title {
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.q-ayahs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.q-ayah-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.q-ayah-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.q-ayah-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.q-ayah-text {
+  font-family: var(--font-quran);
+  font-size: clamp(1.22rem, 2.2vw, 1.45rem);
+  line-height: 2.05;
+  color: var(--ink);
+  margin: 0;
+}
+
+.q-hl {
+  background: var(--gold-soft);
+  color: var(--primary);
+  border-bottom: 2px solid var(--gold);
+  padding: 0 4px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+/* وضع تصفح المصحف كاملًا */
+.mushaf-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.mushaf-select {
+  flex: 1 1 220px;
+  max-width: 420px;
+}
+
+.mushaf-card {
+  background: var(--surface);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-lg);
+  padding: 30px 28px;
+  box-shadow: var(--shadow-md);
+}
+
+.mushaf-header {
+  text-align: center;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mushaf-title {
+  font-family: var(--font-quran);
+  font-size: 2.1rem;
+  margin: 10px 0 4px;
+  color: var(--ink);
+}
+
+.mushaf-hint {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.mushaf-basmala {
+  font-family: var(--font-quran);
+  font-size: 1.55rem;
+  color: var(--gold);
+  margin: 10px 0 0;
+}
+
+.mushaf-text {
+  font-family: var(--font-quran);
+  font-size: clamp(1.32rem, 2.3vw, 1.62rem);
+  line-height: 2.35;
+  text-align: justify;
+  color: var(--ink);
+}
+
+.mushaf-ayah {
+  display: inline;
+}
+
+.ayah-num-btn {
+  display: inline;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-family: var(--font-quran);
+  font-size: 0.92em;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: background var(--transition);
+}
+
+.ayah-num-btn:hover {
+  background: var(--primary-soft);
+}
+
+/* قسم التفسير */
+.tafsir-select-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tafsir-select-row .select-input {
+  flex: 1 1 160px;
+}
+
+.tafsir-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.tafsir-verse-box {
+  margin-block: 16px;
+}
+
+.tafsir-chips-wrap {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.tafsir-results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tafsir-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tafsir-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tafsir-card-title {
+  font-family: var(--font-quran);
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin: 0 0 2px;
+  color: var(--primary);
+}
+
+.tafsir-card-author {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.tafsir-card-body {
+  font-size: 1rem;
+  line-height: 2.0;
+  color: var(--ink-secondary);
+}
+
+.tafsir-card-body p {
+  margin: 0 0 12px;
+}
+
+.tafsir-card-body p:last-child {
+  margin-bottom: 0;
+}
+
+.tafsir-loading {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.tafsir-error {
+  color: var(--danger);
+}
+
+@media (max-width: 680px) {
+  .mushaf-card {
+    padding: 20px 16px;
+  }
+
+  .mushaf-text {
+    text-align: right;
+    line-height: 2.15;
+  }
+
+  .tafsir-card {
+    padding: 16px;
+  }
+
+  .q-stats-grid {
+    justify-content: center;
+  }
+
+  .q-copy-btn {
+    width: 100%;
+  }
+
+  .submode-bar {
+    width: 100%;
+  }
+
+  .submode-btn {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 0.83rem;
+  }
+}
+
+
 

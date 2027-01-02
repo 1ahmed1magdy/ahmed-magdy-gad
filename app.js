@@ -5,8 +5,8 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "amg_miracles_entries_v2";
-  const LEGACY_STORAGE_KEY = "ayat_wa_arqam_entries_v1";
+  const STORAGE_KEY = "amg_miracles_entries_v3";
+  const LEGACY_STORAGE_KEYS = ["amg_miracles_entries_v2", "ayat_wa_arqam_entries_v1"];
   const BOOKMARKS_KEY = "ayat_wa_arqam_bookmarks_v1";
   const PREFS_KEY = "ayat_wa_arqam_prefs_v1";
   const PAGE_STEP = 24;
@@ -184,25 +184,27 @@
         }
       } else {
         state.entries = structuredClone(DEFAULT_MIRACLES);
-        // دمج أي أسئلة أضافها المستخدم بنفسه في الإصدار السابق (v1)
-        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (legacyRaw) {
+        // دمج أي أسئلة أضافها المستخدم بنفسه في الإصدارات السابقة (v1/v2)
+        const defaultIds = new Set(DEFAULT_MIRACLES.map((x) => x.id));
+        const defaultQs = new Set(DEFAULT_MIRACLES.map((x) => normalizeArabic(x.question)));
+        const customSeen = new Set();
+        const custom = [];
+        for (const legacyKey of LEGACY_STORAGE_KEYS) {
+          const legacyRaw = localStorage.getItem(legacyKey);
+          if (!legacyRaw) continue;
           const legacyParsed = JSON.parse(legacyRaw);
-          if (Array.isArray(legacyParsed)) {
-            const defaultIds = new Set(DEFAULT_MIRACLES.map((x) => x.id));
-            const defaultQs = new Set(DEFAULT_MIRACLES.map((x) => normalizeArabic(x.question)));
-            const custom = legacyParsed.filter(
-              (x) =>
-                x &&
-                typeof x.question === "string" &&
-                typeof x.answer === "string" &&
-                !defaultIds.has(x.id) &&
-                !defaultQs.has(normalizeArabic(x.question))
-            );
-            if (custom.length > 0) {
-              state.entries = [...custom, ...state.entries];
+          if (!Array.isArray(legacyParsed)) continue;
+          for (const x of legacyParsed) {
+            if (!x || typeof x.question !== "string" || typeof x.answer !== "string") continue;
+            const nq = normalizeArabic(x.question);
+            if (!defaultIds.has(x.id) && !defaultQs.has(nq) && !customSeen.has(nq)) {
+              customSeen.add(nq);
+              custom.push(x);
             }
           }
+        }
+        if (custom.length > 0) {
+          state.entries = [...custom, ...state.entries];
         }
         saveEntries();
       }
@@ -1054,8 +1056,8 @@
     });
   }
 
-  // التنقل بين أقسام الموقع (الإعجاز العددي / الكتب / الأشعار / المقالات / عن الكاتب)
-  const validViews = ["miracles", "books", "poetry", "articles", "about"];
+  // التنقل بين أقسام الموقع (الإعجاز العددي / القرآن والبحث / التفسير / الكتب / الأشعار / المقالات / عن الكاتب)
+  const validViews = ["miracles", "quran", "tafsir", "books", "poetry", "articles", "about"];
 
   function renderAbout() {
     const aboutBody = document.getElementById("aboutBody");
@@ -1068,11 +1070,21 @@
   function switchView(viewId) {
     const target = validViews.includes(viewId) ? viewId : "miracles";
     const viewMiracles = document.getElementById("viewMiracles");
+    const viewQuran = document.getElementById("viewQuran");
+    const viewTafsir = document.getElementById("viewTafsir");
     const viewUpcoming = document.getElementById("viewUpcoming");
     const viewAbout = document.getElementById("viewAbout");
 
     viewMiracles.hidden = target !== "miracles";
+    if (viewQuran) viewQuran.hidden = target !== "quran";
+    if (viewTafsir) viewTafsir.hidden = target !== "tafsir";
     viewAbout.hidden = target !== "about";
+
+    if (target === "quran" && window.__amgQuranModule) {
+      window.__amgQuranModule.onEnterQuran();
+    } else if (target === "tafsir" && window.__amgQuranModule) {
+      window.__amgQuranModule.onEnterTafsir();
+    }
 
     if (target === "books" || target === "poetry" || target === "articles") {
       const info = (typeof UPCOMING_SECTIONS !== "undefined" && UPCOMING_SECTIONS[target]) || null;
@@ -1111,6 +1123,7 @@
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  window.__amgSwitchView = switchView;
 
   document.addEventListener("click", (e) => {
     const pageBtn = e.target.closest("[data-page-action]");
